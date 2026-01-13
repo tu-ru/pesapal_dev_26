@@ -1,0 +1,20 @@
+{
+  "bracketSameLine": true,
+  "bracketSpacing": true,
+  "experimentalTernaries": true,
+  "jsxSingleQuote": false,
+  "objectWrap": "preserve",
+  "arrowParens": "always",
+  "endOfLine": "lf",
+  "htmlWhitespaceSensitivity": "strict",
+  "insertPragma": false,
+  "printWidth": 100,
+  "proseWrap": "never",
+  "quoteProps": "as-needed",
+  "requirePragma": false,
+  "semi": true,
+  "singleQuote": true,
+  "tabWidth": 2,
+  "trailingComma": "none",
+  "useTabs": false
+}
