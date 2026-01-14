@@ -1,10 +1,8 @@
-
 # Simple RDBMS
 
 ## Pesapal Junior Developer Challenge 2026
 
-A small relational database built from scratch.
-It supports a basic SQL subset, runs fully in memory like redis, and includes a CLI REPL and a simple web demo.
+A small relational database built from scratch. It supports a basic SQL subset, runs fully in memory like redis, and includes a CLI REPL and a simple web demo.
 
 The goal of this project is to show how core database concepts work under the hood: parsing, storage, constraints, indexing, and query execution.
 
@@ -49,8 +47,7 @@ The goal of this project is to show how core database concepts work under the ho
 ### Queries
 
 - Column selection or `SELECT *`
-- Single `WHERE` condition
-  (`=`, `!=`, `<`, `>`, `<=`, `>=`)
+- Single `WHERE` condition (`=`, `!=`, `<`, `>`, `<=`, `>=`)
 - `ORDER BY column ASC|DESC`
 - `LIMIT`
 
@@ -89,7 +86,7 @@ pesapal-db/
 ├── bunfig.toml
 └── README.md
 
-````
+```
 
 ---
 
@@ -110,7 +107,7 @@ bun run repl
 # Start the web demo
 bun run web
 # http://localhost:3000
-````
+```
 
 ---
 
@@ -124,11 +121,11 @@ bun test
 
 ## Limitations (By Design)
 
-* In-memory only (no persistence)
-* No transactions or concurrency
-* WHERE supports only one condition
-* No joins or aggregations
-* Error handling is helpful but minimal
+- In-memory only (no persistence)
+- No transactions or concurrency
+- WHERE supports only one condition
+- No joins or aggregations
+- Error handling is helpful but minimal
 
 These trade-offs were intentional to keep the system small, understandable, and correct.
 
@@ -136,25 +133,20 @@ These trade-offs were intentional to keep the system small, understandable, and 
 
 ## Why Bun?
 
-Bun provides fast startup, a built-in server, and a smooth developer experience.
-It keeps the REPL and web demo lightweight and easy to run without extra tooling.
+Bun provides fast startup, a built-in server, and a smooth developer experience. It keeps the REPL and web demo lightweight and easy to run without extra tooling.
 
 ---
 
 ## Author
 
-**Samwel Muiruri Waturu**
-Nairobi, Kenya
+**Samwel Muiruri Waturu** Nairobi, Kenya
 
-Submission for the Pesapal Junior Developer Challenge 2026
-Built in January 2026
-
-
+Submission for the Pesapal Junior Developer Challenge 2026 Built in January 2026
 
 ---
 
 If you want, next we can:
+
 - Rename the project to something more product-leaning
 - Tighten the wording even more for judges
 - Add a short **“Design Decisions”** section (very strong for reviews)
-

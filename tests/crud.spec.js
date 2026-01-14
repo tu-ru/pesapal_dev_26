@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSQL } from '../src/parser/index.ts';
+import { parseSQL } from '../database/parser';
 
 describe('SQL Parser', () => {
   describe('CREATE TABLE', () => {
@@ -11,7 +11,7 @@ describe('SQL Parser', () => {
         tableName: 'users',
         columns: [
           { name: 'id', type: 'INTEGER', constraints: [], default: null, references: null },
-          { name: 'name', type: 'TEXT', constraints: [], default: null, references: null },
+          { name: 'name', type: 'TEXT', constraints: [], default: null, references: null }
         ]
       });
     });

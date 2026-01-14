@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseSQL } from '../src/parser/index.ts';
+import { parseSQL } from '../database/parser';
 
 describe('SQL Parser - Extended Features', () => {
   describe('AUTO_INCREMENT', () => {
@@ -187,7 +187,7 @@ describe('SQL Parser - Extended Features', () => {
     it('parses DESCRIBE with different table names', () => {
       const tables = ['users', 'posts', 'comments', 'user_profiles'];
 
-      tables.forEach(table => {
+      tables.forEach((table) => {
         const ast = parseSQL(`DESCRIBE ${table}`);
         expect(ast.tableName).toBe(table);
       });
