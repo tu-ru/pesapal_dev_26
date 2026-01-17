@@ -1,6 +1,6 @@
-import type { Database } from '../storage';
+import type { Database } from '../storage/types';
 import { createDatabase } from '../storage';
-import type { ExecuteResult } from './execute';
+import type { ExecuteResult } from './types';
 import type { Statement } from '../parser/types';
 
 import { execute } from './execute';

@@ -4,7 +4,7 @@ import { parseSQL } from '../database/parser';
 describe('SQL Parser', () => {
   describe('CREATE TABLE', () => {
     it('creates a table with basic columns', () => {
-      const ast = parseSQL('CREATE TABLE users (id INTEGER, name TEXT)');
+      const ast = parseSQL('CREATE TABLE users (id INTEGER, name TEXT)', true);
 
       expect(ast).toEqual({
         type: 'CREATE_TABLE',
@@ -17,7 +17,7 @@ describe('SQL Parser', () => {
     });
 
     it('handles all data types', () => {
-      const ast = parseSQL('CREATE TABLE test (num INTEGER, txt TEXT, flag BOOLEAN)');
+      const ast = parseSQL('CREATE TABLE test (num INTEGER, txt TEXT, flag BOOLEAN)', true);
 
       expect(ast.columns[0].type).toBe('INTEGER');
       expect(ast.columns[1].type).toBe('TEXT');
@@ -25,7 +25,7 @@ describe('SQL Parser', () => {
     });
 
     it('adds PRIMARY KEY constraint', () => {
-      const ast = parseSQL('CREATE TABLE users (id INTEGER PRIMARY KEY)');
+      const ast = parseSQL('CREATE TABLE users (id INTEGER PRIMARY KEY)', true);
 
       expect(ast.columns[0].constraints).toContain('PRIMARY KEY');
     });
@@ -101,7 +101,8 @@ describe('SQL Parser', () => {
         tableName: 'users',
         where: null,
         orderBy: null,
-        limit: null
+        limit: null,
+        joins: []
       });
     });
 
@@ -110,6 +111,7 @@ describe('SQL Parser', () => {
 
       expect(ast.columns).toEqual(['id', 'name', 'email']);
       expect(ast.tableName).toBe('users');
+      expect(ast.joins).toEqual([]);
     });
 
     it('filters with WHERE clause', () => {
@@ -120,6 +122,7 @@ describe('SQL Parser', () => {
         operator: '>',
         value: 18
       });
+      expect(ast.joins).toEqual([]);
     });
 
     it('supports all comparison operators', () => {
@@ -131,6 +134,7 @@ describe('SQL Parser', () => {
       const greaterEqual = parseSQL('SELECT * FROM users WHERE age >= 21');
 
       expect(equal.where.operator).toBe('=');
+      expect(equal.joins).toEqual([]);
       expect(notEqual.where.operator).toBe('!=');
       expect(lessThan.where.operator).toBe('<');
       expect(greaterThan.where.operator).toBe('>');
@@ -145,6 +149,7 @@ describe('SQL Parser', () => {
         column: 'name',
         direction: 'ASC'
       });
+      expect(ast.joins).toEqual([]);
     });
 
     it('orders results descending', () => {
@@ -154,12 +159,14 @@ describe('SQL Parser', () => {
         column: 'created_at',
         direction: 'DESC'
       });
+      expect(ast.joins).toEqual([]);
     });
 
     it('limits results', () => {
       const ast = parseSQL('SELECT * FROM users LIMIT 10');
 
       expect(ast.limit).toBe(10);
+      expect(ast.joins).toEqual([]);
     });
 
     it('combines WHERE, ORDER BY, and LIMIT', () => {
@@ -171,6 +178,7 @@ describe('SQL Parser', () => {
       expect(ast.where.column).toBe('active');
       expect(ast.orderBy.column).toBe('name');
       expect(ast.limit).toBe(5);
+      expect(ast.joins).toEqual([]);
     });
   });
 
@@ -237,6 +245,68 @@ describe('SQL Parser', () => {
         operator: '<=',
         value: 0
       });
+    });
+  });
+
+  describe('JOIN Operations', () => {
+    it('parses INNER JOIN', () => {
+      const ast = parseSQL('SELECT * FROM users INNER JOIN orders ON users.id = orders.user_id');
+
+      expect(ast.joins).toHaveLength(1);
+      expect(ast.joins[0]).toEqual({
+        type: 'INNER',
+        table: 'orders',
+        on: {
+          left: 'users.id',
+          operator: '=',
+          right: 'orders.user_id'
+        }
+      });
+    });
+
+    it('parses LEFT JOIN', () => {
+      const ast = parseSQL('SELECT * FROM users LEFT JOIN orders ON users.id = orders.user_id');
+
+      expect(ast.joins).toHaveLength(1);
+      expect(ast.joins[0].type).toBe('LEFT');
+    });
+
+    it('parses multiple JOINs', () => {
+      const ast = parseSQL(`
+        SELECT * FROM users 
+        INNER JOIN orders ON users.id = orders.user_id
+        LEFT JOIN products ON orders.product_id = products.id
+      `);
+
+      expect(ast.joins).toHaveLength(2);
+      expect(ast.joins[0].type).toBe('INNER');
+      expect(ast.joins[1].type).toBe('LEFT');
+    });
+
+    it('handles JOIN with WHERE clause', () => {
+      const ast = parseSQL(`
+        SELECT users.name, orders.total 
+        FROM users 
+        INNER JOIN orders ON users.id = orders.user_id
+        WHERE orders.total > 100
+      `);
+
+      expect(ast.joins).toHaveLength(1);
+      expect(ast.where).toBeTruthy();
+      expect(ast.where.column).toBe('orders.total');
+    });
+
+    it('handles JOIN with ORDER BY and LIMIT', () => {
+      const ast = parseSQL(`
+        SELECT * FROM users 
+        LEFT JOIN orders ON users.id = orders.user_id
+        ORDER BY users.name ASC
+        LIMIT 10
+      `);
+
+      expect(ast.joins).toHaveLength(1);
+      expect(ast.orderBy).toBeTruthy();
+      expect(ast.limit).toBe(10);
     });
   });
 
@@ -322,6 +392,27 @@ describe('SQL Parser', () => {
       expect(ast.where.value).toBe(18);
       expect(ast.orderBy.direction).toBe('ASC');
       expect(ast.limit).toBe(100);
+      expect(ast.joins).toEqual([]);
+    });
+
+    it('performs a complex JOIN query', () => {
+      // Remove the 'AS' keyword since it's not supported by the parser
+      const ast = parseSQL(`
+        SELECT users.name, orders.total, products.name
+        FROM users
+               INNER JOIN orders ON users.id = orders.user_id
+               LEFT JOIN products ON orders.product_id = products.id
+        WHERE orders.status = 'completed'
+        ORDER BY orders.total DESC
+          LIMIT 20
+      `);
+
+      expect(ast.columns).toEqual(['users.name', 'orders.total', 'products.name']);
+      expect(ast.joins).toHaveLength(2);
+      expect(ast.joins[0].type).toBe('INNER');
+      expect(ast.joins[1].type).toBe('LEFT');
+      expect(ast.where.column).toBe('orders.status');
+      expect(ast.orderBy.column).toBe('orders.total');
     });
 
     it('inserts bulk data', () => {

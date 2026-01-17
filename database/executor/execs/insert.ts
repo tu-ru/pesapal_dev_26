@@ -1,4 +1,3 @@
-// src/executor/insert.ts
 import type { InsertStatement } from '../../parser/types';
 import type { Database, Table } from '../../storage/types';
 import type { ExecuteResult } from '../types';

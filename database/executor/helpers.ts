@@ -204,7 +204,6 @@ export function validateForeignKeys(table: Table, row: any[], db: Database): voi
   });
 }
 
-// In executeUpdate, before updating rows:
 export function validateUpdatedRowForForeignKeys(
   updatedRow: any[],
   table: Table,
@@ -234,9 +233,6 @@ export function validateUpdatedRowForForeignKeys(
   });
 }
 
-/**
- * Check if any tables have foreign keys referencing the given table
- */
 export function hasReferencingForeignKeys(db: Database, tableName: string): boolean {
   for (const [otherTableName, otherTable] of db.tables) {
     if (otherTableName === tableName) continue; // Skip self
@@ -250,9 +246,6 @@ export function hasReferencingForeignKeys(db: Database, tableName: string): bool
   return false;
 }
 
-/**
- * Check if a specific row is referenced by any foreign keys
- */
 export function checkRowForReferences(
   db: Database,
   sourceTableName: string,
@@ -275,7 +268,6 @@ export function checkRowForReferences(
 
     otherTable.columns.forEach((col: any, colIndex: number) => {
       if (col.references && col.references.table === sourceTableName) {
-        // This column references our table
         // Check if any rows in this table reference the value we're deleting
         const referencingRows = otherTable.rows.filter((row: any[]) => row[colIndex] === pkValue);
 

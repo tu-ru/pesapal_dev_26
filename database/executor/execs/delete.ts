@@ -42,7 +42,6 @@ export function executeDelete(statement: DeleteStatement, db: Database): Execute
         return { ...table, rows: [] };
       }
 
-      // Create predicate to identify rows to DELETE (matching WHERE)
       const shouldDeletePredicate = createWherePredicate(where, table);
 
       // Filter: KEEP rows that do NOT match WHERE (should NOT be deleted)
@@ -50,9 +49,9 @@ export function executeDelete(statement: DeleteStatement, db: Database): Execute
         const shouldDelete = shouldDeletePredicate(row, index);
         if (shouldDelete) {
           rowsDeleted++;
-          return false; // Don't keep this row (delete it)
+          return false;
         }
-        return true; // Keep this row
+        return true;
       });
 
       return { ...table, rows: newRows };

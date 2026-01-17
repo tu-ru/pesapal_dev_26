@@ -6,9 +6,7 @@ export default defineConfig({
   plugins: [
     commonjs({
       include: ['**/grammar.js'],
-      // Or transform all CommonJS modules
       dynamic: {
-        // These modules will be transformed
         nested: true
       }
     })

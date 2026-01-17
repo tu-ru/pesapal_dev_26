@@ -1,4 +1,3 @@
-// src/executor/show-tables.ts
 import type { ShowTablesStatement } from '../../parser/types';
 import type { ExecuteResult } from '../types';
 import type { Database } from '../../storage/types';

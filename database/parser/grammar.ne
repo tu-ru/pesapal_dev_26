@@ -103,27 +103,27 @@ data_type
   |  BOOLEAN   {% () => 'BOOLEAN' %}
 
 # ── DROP TABLE ────────────────────────────────────────────────────
-  drop_table_stmt ->
-    DROP _ TABLE _ identifier _ semicolon:?
-      {% (d) => ({
-        type: StatementType.DROP_TABLE,
-        tableName: d[4].value
-      }) %}
+drop_table_stmt ->
+  DROP _ TABLE _ identifier _ semicolon:?
+    {% (d) => ({
+      type: StatementType.DROP_TABLE,
+      tableName: d[4].value
+    }) %}
 
 # ── ALTER TABLE ───────────────────────────────────────────────────
- alter_table_stmt ->
-   ALTER _ TABLE _ identifier _ rename_table_clause _ semicolon:?
-     {% (d) => ({
-       type: StatementType.ALTER_TABLE,
-       tableName: d[4].value,
-       operation: d[6]
-     }) %}
+alter_table_stmt ->
+  ALTER _ TABLE _ identifier _ rename_table_clause _ semicolon:?
+    {% (d) => ({
+      type: StatementType.ALTER_TABLE,
+      tableName: d[4].value,
+      operation: d[6]
+    }) %}
 
- rename_table_clause ->
-   RENAME _ TO _ identifier  {% (d) => ({
-     type: 'RENAME',
-     newName: d[4].value
-   }) %}
+rename_table_clause ->
+  RENAME _ TO _ identifier  {% (d) => ({
+    type: 'RENAME',
+    newName: d[4].value
+  }) %}
 
 # ── INSERT (multi-row support) ────────────────────────────────────
 insert_stmt ->
@@ -151,16 +151,17 @@ value
   |  boolean                              {% (d) => d[0].value.toLowerCase() === 'true' %}
   |  NULL                                 {% () => null %}
 
-# ── SELECT ───────────────────────────────────────────────────────
+# ── SELECT (with JOIN support) ────────────────────────────────────
 select_stmt ->
-  SELECT _ select_list _ FROM _ identifier _ where_clause:? _ order_by_clause:? _ limit_clause:? _ semicolon:?
+  SELECT _ select_list _ FROM _ identifier _ join_clause:? _ where_clause:? _ order_by_clause:? _ limit_clause:? _ semicolon:?
     {% (d) => ({
       type: StatementType.SELECT,
       columns: d[2],
       tableName: d[6].value,
-      where: d[8],
-      orderBy: d[10],
-      limit: d[12]
+      joins: d[8] || [],
+      where: d[10],
+      orderBy: d[12],
+      limit: d[14]
     }) %}
 
 select_list
@@ -168,8 +169,38 @@ select_list
   |  column_list                          {% (d) => d[0] %}
 
 column_list
-  -> identifier                                  {% (d) => [d[0].value] %}
-  |  identifier _ comma _ column_list            {% (d) => [d[0].value, ...d[4]] %}
+  -> column_ref                                  {% (d) => [d[0]] %}
+  |  column_ref _ comma _ column_list            {% (d) => [d[0], ...d[4]] %}
+
+# Column reference can be "column" or "table.column"
+column_ref
+  -> identifier _ dot _ identifier               {% (d) => `${d[0].value}.${d[4].value}` %}
+  |  identifier                                  {% (d) => d[0].value %}
+
+# JOIN clause (can have multiple joins)
+join_clause
+  -> join                                        {% (d) => [d[0]] %}
+  |  join _ join_clause                          {% (d) => [d[0], ...d[2]] %}
+
+join
+  -> join_type _ JOIN _ identifier _ ON _ join_condition {% (d) => ({
+    type: d[0],
+    table: d[4].value,
+    on: d[8]
+  }) %}
+
+join_type
+  -> INNER                                       {% () => 'INNER' %}
+  |  LEFT                                        {% () => 'LEFT' %}
+  |  RIGHT                                       {% () => 'RIGHT' %}
+  |  null                                        {% () => 'INNER' %}
+
+join_condition
+  -> column_ref _ equals _ column_ref            {% (d) => ({
+    left: d[0],
+    operator: '=',
+    right: d[4]
+  }) %}
 
 # ── UPDATE ───────────────────────────────────────────────────────
 update_stmt ->
@@ -218,15 +249,15 @@ where_clause ->
   WHERE _ condition                       {% (d) => d[2] %}
 
 condition ->
-  identifier _ operator _ value           {% (d) => ({
-    column: d[0].value,
+  column_ref _ operator _ value           {% (d) => ({
+    column: d[0],
     operator: d[2].value,
     value: d[4]
   }) %}
 
 order_by_clause ->
-  ORDER _ BY _ identifier _ direction     {% (d) => ({
-    column: d[4].value,
+  ORDER _ BY _ column_ref _ direction     {% (d) => ({
+    column: d[4],
     direction: d[6]
   }) %}
 
@@ -247,6 +278,7 @@ lparen -> %lparen {% () => null %}
 rparen -> %rparen {% () => null %}
 comma -> %comma {% () => null %}
 semicolon -> %semicolon {% () => null %}
+dot -> %dot {% () => null %}
 equals -> %operator {% (d) => d[0] %}
 operator -> %operator {% (d) => d[0] %}
 
@@ -286,6 +318,11 @@ REFERENCES -> %REFERENCES
 DESCRIBE -> %DESCRIBE
 SHOW -> %SHOW
 TABLES -> %TABLES
+JOIN -> %JOIN
+ON -> %ON
+INNER -> %INNER
+LEFT -> %LEFT
+RIGHT -> %RIGHT
 
 # Optional whitespace
 _ -> null

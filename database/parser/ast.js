@@ -41,4 +41,11 @@ const OrderDirection = {
   DESC: 'DESC'
 };
 
-export { ColumnType, ConstraintType, OperatorType, StatementType, OrderDirection };
+// Join type constants
+const JoinType = {
+  INNER: 'INNER',
+  LEFT: 'LEFT',
+  RIGHT: 'RIGHT'
+};
+
+export { ColumnType, ConstraintType, OperatorType, StatementType, OrderDirection, JoinType };

@@ -2,14 +2,11 @@ import type { Database, Table } from './types';
 import type { ColumnDefinition } from '../parser/types';
 import { createTable } from './table';
 
-// ============== FACTORY FUNCTION ==============
 export function createDatabase(): Database {
   return {
     tables: new Map<string, Table>()
   };
 }
-
-// ============== DATABASE OPERATIONS ==============
 
 export function createTableInDatabase(
   db: Database,
@@ -84,28 +81,4 @@ export function withTableUpdate(
   const updatedDb = updateTableInDatabase(db, name, updatedTable);
 
   return [updatedDb, updatedTable];
-}
-
-export function renameTableInDatabase(
-  db: Database,
-  oldName: string,
-  newName: string
-): Database {
-  const table = getTable(db, oldName);
-  if (!table) {
-    throw new Error(`Table '${oldName}' not found`);
-  }
-
-  if (hasTable(db, newName)) {
-    throw new Error(`Table '${newName}' already exists`);
-  }
-
-  const newTables = new Map(db.tables);
-  newTables.delete(oldName);
-  newTables.set(newName, { ...table, name: newName });
-
-  return {
-    ...db,
-    tables: newTables
-  };
 }

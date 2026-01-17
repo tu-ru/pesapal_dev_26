@@ -1,4 +1,3 @@
-// src/executor/drop-table.ts
 import type { DropTableStatement } from '../../parser/types';
 import type { ExecuteResult } from '../types';
 import type { Database } from '../../storage/types';

@@ -38,8 +38,6 @@ export function createTable(name: string, columns: ColumnDefinition[]): Table {
   };
 }
 
-// ============== TABLE OPERATIONS ==============
-
 export function getColumnIndex(table: Table, columnName: string): number {
   const index = table.columnIndexMap.get(columnName);
   if (index === undefined) {
@@ -82,10 +80,6 @@ export function validateValue(table: Table, columnName: string, value: any): voi
   }
 }
 
-// ============== ROW OPERATIONS ==============
-
-// In src/storage/table.ts, update the addRow function:
-
 export function addRow(table: Table, row: any[]): Table {
   // Validate row length
   if (row.length !== table.columns.length) {
@@ -93,8 +87,6 @@ export function addRow(table: Table, row: any[]): Table {
       `Row has ${row.length} values, but table '${table.name}' expects ${table.columns.length} columns`
     );
   }
-
-  // Convert values to proper types and validate
   const convertedRow = row.map((value, index) => {
     const columnDef = table.columns[index];
     return convertValueToColumnType(value, columnDef.type);
@@ -138,82 +130,6 @@ export function addRow(table: Table, row: any[]): Table {
   };
 }
 
-export function updateRow(table: Table, rowIndex: number, updates: Record<string, any>): Table {
-  if (rowIndex < 0 || rowIndex >= table.rows.length) {
-    throw new Error(`Row index ${rowIndex} out of bounds`);
-  }
-
-  const oldRow = table.rows[rowIndex];
-  //@ts-ignore
-  const newRow = [...oldRow];
-
-  // Apply updates
-  Object.entries(updates).forEach(([columnName, value]) => {
-    const colIndex = getColumnIndex(table, columnName);
-    validateValue(table, columnName, value);
-    newRow[colIndex] = value;
-  });
-
-  // Check constraints against new row
-  // (We'll handle this in a separate function for clarity)
-  // @ts-ignore
-  const updatedTable = validateRowForUpdate(table, oldRow, newRow, rowIndex);
-
-  // Return new table with updated row
-  const newRows = [...table.rows];
-  newRows[rowIndex] = newRow;
-
-  return {
-    ...updatedTable,
-    rows: newRows
-  };
-}
-
-function validateRowForUpdate(
-  table: Table,
-  oldRow: any[],
-  newRow: any[],
-  updatedRowIndex: number
-): Table {
-  // Check primary key uniqueness (if changed)
-  if (table.primaryKeyColumn) {
-    const pkIndex = getColumnIndex(table, table.primaryKeyColumn);
-    const oldPkValue = oldRow[pkIndex];
-    const newPkValue = newRow[pkIndex];
-
-    if (oldPkValue !== newPkValue) {
-      const pkExists = table.rows.some(
-        (row, index) => index !== updatedRowIndex && row[pkIndex] === newPkValue
-      );
-      if (pkExists) {
-        throw new Error(`Primary key violation: value '${newPkValue}' already exists`);
-      }
-    }
-  }
-
-  // Check unique constraints (if changed)
-  table.uniqueColumns.forEach((columnName) => {
-    const colIndex = getColumnIndex(table, columnName);
-    const oldValue = oldRow[colIndex];
-    const newValue = newRow[colIndex];
-
-    if (oldValue !== newValue && newValue !== null) {
-      const valueExists = table.rows.some(
-        (row, index) => index !== updatedRowIndex && row[colIndex] === newValue
-      );
-      if (valueExists) {
-        throw new Error(
-          `Unique constraint violation: column '${columnName}' value '${newValue}' already exists`
-        );
-      }
-    }
-  });
-
-  return table;
-}
-
-// ============== UTILITY FUNCTIONS ==============
-
 export function rowToObject(table: Table, row: any[]): Record<string, any> {
   const obj: Record<string, any> = {};
   table.columns.forEach((col, index) => {
@@ -222,24 +138,6 @@ export function rowToObject(table: Table, row: any[]): Record<string, any> {
   return obj;
 }
 
-export function getAllRowsAsObjects(table: Table): Record<string, any>[] {
-  return table.rows.map((row) => rowToObject(table, row));
-}
-
-export function getRowCount(table: Table): number {
-  return table.rows.length;
-}
-
-export function clearTable(table: Table): Table {
-  return {
-    ...table,
-    rows: []
-  };
-}
-
-// ============== QUERY HELPERS ==============
-
-// Add this function to table.ts
 export function convertValueToColumnType(value: any, columnType: string): any {
   if (value === null) return null;
 
@@ -283,31 +181,6 @@ export function convertValueToColumnType(value: any, columnType: string): any {
   }
 }
 
-// Update findRows to include indices
 export function findRows(table: Table, predicate: (row: any[], table: Table) => boolean): any[][] {
   return table.rows.filter((row) => predicate(row, table));
-}
-
-// Add this new function for UPDATE that needs indices
-export function findRowsWithIndices(
-  table: Table,
-  predicate: (row: any[], index: number) => boolean
-): Array<{ row: any[]; index: number }> {
-  return table.rows
-    .map((row, index) => ({ row, index }))
-    .filter(({ row, index }) => predicate(row, index));
-}
-// Also add this helper for ORDER BY comparisons:
-export function compareValues(a: any, b: any, direction: 'ASC' | 'DESC' = 'ASC'): number {
-  if (a === null && b === null) return 0;
-  if (a === null) return direction === 'ASC' ? -1 : 1;
-  if (b === null) return direction === 'ASC' ? 1 : -1;
-
-  if (a < b) return direction === 'ASC' ? -1 : 1;
-  if (a > b) return direction === 'ASC' ? 1 : -1;
-  return 0;
-}
-export function getColumnValues(table: Table, columnName: string): any[] {
-  const colIndex = getColumnIndex(table, columnName);
-  return table.rows.map((row) => row[colIndex]);
 }

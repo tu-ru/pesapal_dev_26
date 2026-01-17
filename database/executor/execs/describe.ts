@@ -1,4 +1,3 @@
-// src/executor/describe.ts
 import type { DescribeStatement } from '../../parser/types';
 import type { Database } from '../../storage/types';
 import { getTable } from '../../storage';
@@ -11,8 +10,6 @@ export function executeDescribe(statement: DescribeStatement, db: Database): Exe
       throw new Error(`Table '${statement.tableName}' not found`);
     }
 
-    // Format schema information
-    // In executeDescribe function:
     const schemaInfo = table.columns.map((col) => ({
       column: col.name,
       type: col.type,

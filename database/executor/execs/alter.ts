@@ -1,13 +1,9 @@
-// src/executor/alter-table.ts
 import type { AlterTableStatement } from '../../parser/types';
 import type { ExecuteResult } from '../types';
 import type { Database } from '../../storage/types';
 import { getTable, hasTable } from '../../storage';
 
-export function executeAlterTable(
-  statement: AlterTableStatement,
-  db: Database
-): ExecuteResult {
+export function executeAlterTable(statement: AlterTableStatement, db: Database): ExecuteResult {
   try {
     const { tableName, operation } = statement;
 
@@ -16,7 +12,6 @@ export function executeAlterTable(
     }
 
     throw new Error(`Unsupported ALTER TABLE operation: ${operation.type}`);
-
   } catch (error) {
     return {
       success: false,
@@ -70,8 +65,8 @@ function checkForForeignKeysToTable(db: Database, tableName: string): void {
   for (const [otherTableName, otherTable] of db.tables) {
     if (otherTableName === tableName) continue;
 
-    const hasReference = otherTable.columns.some((col: any) =>
-      col.references && col.references.table === tableName
+    const hasReference = otherTable.columns.some(
+      (col: any) => col.references && col.references.table === tableName
     );
 
     if (hasReference) {
@@ -82,8 +77,8 @@ function checkForForeignKeysToTable(db: Database, tableName: string): void {
   if (referencingTables.length > 0) {
     throw new Error(
       `Cannot rename table '${tableName}' because it is referenced by ` +
-      `foreign key(s) in: ${referencingTables.join(', ')}. ` +
-      `Consider updating foreign keys first.`
+        `foreign key(s) in: ${referencingTables.join(', ')}. ` +
+        `Consider updating foreign keys first.`
     );
   }
 }

@@ -1,6 +1,3 @@
-import type { Statement } from '../parser/types';
-import type { ExecuteResult } from '../executor/types';
-
 export interface Table {
   name: string;
   columns: ColumnDefinition[];
@@ -14,5 +11,3 @@ export interface Table {
 export interface Database {
   tables: Map<string, Table>;
 }
-
-export type ExecutorFunction = (statement: Statement, db: Database) => ExecuteResult;

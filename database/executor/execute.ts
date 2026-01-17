@@ -1,4 +1,3 @@
-// src/executor/execute.ts
 import type { Statement } from '../parser/types';
 import type { Database } from '../storage/types';
 import { executeCreateTable } from './execs/create.ts';

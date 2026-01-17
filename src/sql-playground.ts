@@ -450,7 +450,6 @@ INSERT INTO orders VALUES
                       `
                     )}
                   </div>
-                  
                 `}
             </div>
 
@@ -857,7 +856,7 @@ INSERT INTO orders VALUES
       display: flex;
       gap: 8px;
     }
-   
+
     /* Output */
     .output-container {
       flex: 1;

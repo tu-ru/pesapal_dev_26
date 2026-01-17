@@ -1,28 +1,32 @@
 {
   "name": "pesapal_dev_challenge_26",
   "module": "index.ts",
-  "type": "commonjs",
+  "type": "module",
   "private": true,
   "scripts": {
     "run": "bun run index.ts",
-    "repl": "bun src/repl/index.ts",
-    "build:grammar": "bunx nearleyc src/parser/grammar.ne -o src/parser/grammar.js",
+    "repl": "bun database/repl/index.ts",
+    "build:grammar": "bunx nearleyc database/parser/grammar.ne -o database/parser/grammar.js",
+    "convert:grammar": "rollup -c rollup.config.mjs",
+    "grammar": "bun run build:grammar && bun run convert:grammar",
     "vitest": "vitest",
-    "vitest-config": "vitest",
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
     "format": "prettier --write ."
   },
   "devDependencies": {
+    "@rollup/plugin-commonjs": "^29.0.0",
+    "@rollup/plugin-node-resolve": "^16.0.3",
     "@types/bun": "latest",
     "@types/chalk": "^2.2.4",
     "@types/express": "^5.0.6",
     "@types/moo": "^0.5.10",
     "@types/nearley": "^2.11.5",
-    "@types/node": "^25.0.8",
+    "@types/node": "^25.0.9",
     "lit": "^3.3.1",
     "prettier": "^3.7.4",
+    "rollup": "^4.55.1",
     "vite": "npm:rolldown-vite@7.2.5"
   },
   "peerDependencies": {

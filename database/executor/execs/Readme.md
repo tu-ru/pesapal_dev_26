@@ -140,3 +140,32 @@ DROP TABLE;
 ```
 
 ---
+
+_testing joins (new_update)_
+
+```sql
+-- Create tables
+CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);
+
+CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id));
+
+-- Insert test data
+INSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR');
+INSERT INTO employees VALUES (1, 'Alice', 1), (2, 'Bob', 1), (3, 'Carol', 2), (4, 'Dave', NULL);
+
+-- JOIN Test Queries
+
+-- 1. INNER JOIN - Get employees with their departments
+SELECT employees.name, departments.name  FROM employees INNER JOIN departments ON employees.department_id = departments.id;
+
+-- 2. LEFT JOIN - Get all employees including those without departments
+SELECT employees.name, departments.name FROM employees LEFT JOIN departments ON employees.department_id = departments.id;
+
+-- 4. JOIN with WHERE clause
+SELECT employees.name, departments.name FROM employees JOIN departments ON employees.department_id = departments.id WHERE departments.name = 'Engineering';
+
+-- 5. JOIN with ORDER BY
+SELECT employees.name, departments.name FROM employees LEFT JOIN departments ON employees.department_id = departments.id ORDER BY departments.name ASC;
+```
+
+---

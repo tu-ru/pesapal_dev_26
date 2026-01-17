@@ -25,13 +25,14 @@ export const lexer = moo.compile({
   ALTER: /ALTER\b/,
   RENAME: /RENAME\b/,
   TO: /TO\b/,
-
-  // Data types
+  JOIN: /JOIN\b/,
+  ON: /ON\b/,
+  INNER: /INNER\b/,
+  LEFT: /LEFT\b/,
+  RIGHT: /RIGHT\b/,
   INTEGER: /INTEGER\b/,
   TEXT: /TEXT\b/,
   BOOLEAN: /BOOLEAN\b/,
-
-  // Constraints
   PRIMARY: /PRIMARY\b/,
   KEY: /KEY\b/,
   NOT: /NOT\b/,
@@ -39,17 +40,11 @@ export const lexer = moo.compile({
   UNIQUE: /UNIQUE\b/,
   AUTO_INCREMENT: /AUTO_INCREMENT\b/,
   AUTOINCREMENT: /AUTOINCREMENT\b/,
-
-  // Schema features
   DEFAULT: /DEFAULT\b/,
   REFERENCES: /REFERENCES\b/,
-
-  // Introspection commands
   DESCRIBE: /DESCRIBE\b/,
   SHOW: /SHOW\b/,
   TABLES: /TABLES\b/,
-
-  // Boolean literals
   boolean: /true|false/,
 
   // Identifier must come AFTER all keywords
@@ -59,6 +54,7 @@ export const lexer = moo.compile({
   number: /[+-]?(?:\d+\.?\d*|\.\d+)/,
   operator: ['=', '!=', '<', '>', '<=', '>='],
   star: '*',
+  dot: '.',
   lparen: '(',
   rparen: ')',
   comma: ',',

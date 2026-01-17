@@ -29,13 +29,26 @@ export interface DescribeStatement {
 export interface InsertStatement {
   type: 'INSERT';
   tableName: string;
-  values: any[][]; // Array of rows, each row is array of values
+  values: any[][];
+}
+
+export interface JoinCondition {
+  left: string;
+  operator: string;
+  right: string;
+}
+
+export interface JoinClause {
+  type: 'INNER' | 'LEFT' | 'RIGHT';
+  table: string;
+  on: JoinCondition;
 }
 
 export interface SelectStatement {
   type: 'SELECT';
   columns: string[] | '*';
   tableName: string;
+  joins?: JoinClause[];
   where?: WhereCondition;
   orderBy?: OrderByClause;
   limit?: number;

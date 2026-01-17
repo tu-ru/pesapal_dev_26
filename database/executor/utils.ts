@@ -1,8 +1,5 @@
 import type { TableFormatOptions } from './types';
 
-/**
- * Format an array of objects as an ASCII table
- */
 export function formatAsTable(data: any[], options: TableFormatOptions = {}): string {
   if (data.length === 0) {
     return '(0 rows)';
@@ -96,9 +93,6 @@ function createBorder(
   return corner.left + segments.join(corner.middle) + corner.right;
 }
 
-/**
- * Create a table row
- */
 function createRow(
   cells: Array<{ value: string; width: number; align: 'left' | 'right'; header: boolean }>,
   padding: number,
@@ -145,9 +139,6 @@ function createRow(
   return formattedCells.join('  ');
 }
 
-/**
- * Determine alignment based on value type
- */
 function getAlignment(value: any): string {
   if (value === null || value === undefined) {
     return 'left';
@@ -164,9 +155,6 @@ function getAlignment(value: any): string {
   return 'left';
 }
 
-/**
- * Simple table format for quick display (no borders)
- */
 export function formatSimpleTable(data: any[]): string {
   if (data.length === 0) {
     return '(0 rows)';
@@ -209,9 +197,6 @@ export function formatSimpleTable(data: any[]): string {
   return lines.join('\n');
 }
 
-/**
- * Format a single row as a vertical table (for DESCRIBE)
- */
 export function formatVerticalTable(data: any[], title?: string): string {
   if (data.length === 0) {
     return '(empty)';
